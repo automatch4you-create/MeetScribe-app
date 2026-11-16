@@ -222,6 +222,22 @@ export async function retryTranscription(
 }
 
 /**
+ * משנה את שם התצוגה של תמלול. מחזיר את הרשומה המעודכנת, או null אם לא נמצאה.
+ */
+export async function renameTranscription(
+  id: string,
+  fileName: string,
+): Promise<Transcription | null> {
+  const db = getDb();
+  const [updated] = await db
+    .update(transcriptions)
+    .set({ fileName })
+    .where(eq(transcriptions.id, id))
+    .returning();
+  return updated ?? null;
+}
+
+/**
  * מייצר סיכום פגישה לתמלול שהושלם ושומר אותו ב-DB.
  * מחזיר את הרשומה המעודכנת, או null אם לא נמצאה / לא מוכנה.
  */

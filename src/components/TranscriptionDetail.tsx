@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TranscriptionDTO } from "@/lib/api-types";
 import { StatusBadge } from "./StatusBadge";
+import { RenameInput } from "./RenameInput";
 import { formatDate, msToClock } from "@/lib/format";
 import { buildTxt, buildSrt, downloadFile } from "@/lib/export";
 
@@ -27,6 +28,7 @@ export function TranscriptionDetail({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [retrying, setRetrying] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [summarizing, setSummarizing] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,10 +123,46 @@ export function TranscriptionDetail({ id }: { id: string }) {
       </Link>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {record.fileName}
-          </h1>
+        <div className="min-w-0 flex-1">
+          {renaming ? (
+            <RenameInput
+              id={id}
+              initial={record.fileName}
+              onSaved={(updated) => {
+                setRecord(updated);
+                setRenaming(false);
+              }}
+              onCancel={() => setRenaming(false)}
+              className="text-xl font-bold text-slate-900"
+            />
+          ) : (
+            <div className="flex items-center gap-2">
+              <h1 className="min-w-0 text-2xl font-bold break-words text-slate-900">
+                {record.fileName}
+              </h1>
+              <button
+                onClick={() => setRenaming(true)}
+                title="שינוי שם"
+                aria-label="שינוי שם"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-brand-light hover:text-brand"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </button>
+            </div>
+          )}
           <p className="mt-1 text-sm text-slate-400">
             {formatDate(record.createdAt)}
           </p>

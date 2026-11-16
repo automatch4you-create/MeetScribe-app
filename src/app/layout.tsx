@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
+import { UploadTray } from "@/components/UploadTray";
 
 const heebo = Heebo({
   variable: "--font-heebo",
@@ -27,6 +28,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {children}
         <Footer />
+        <UploadTray />
       </body>
     </html>
   );

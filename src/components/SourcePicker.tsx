@@ -35,7 +35,7 @@ export function SourcePicker({ onAdded }: { onAdded: () => void }) {
       </div>
 
       {tab === "upload" ? (
-        <UploadZone onUploaded={onAdded} />
+        <UploadZone />
       ) : (
         <DriveInput onAdded={onAdded} />
       )}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SourcePicker } from "@/components/SourcePicker";
 import { TranscriptionList } from "@/components/TranscriptionList";
 import type { TranscriptionDTO } from "@/lib/api-types";
+import { onUploadCompleted } from "@/lib/upload-store";
 
 export default function Home() {
   const router = useRouter();
@@ -38,6 +39,9 @@ export default function Home() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // רענון הרשימה בכל פעם שהעלאה ברקע הסתיימה
+  useEffect(() => onUploadCompleted(load), [load]);
 
   useEffect(() => {
     const hasActive = items.some(
@@ -104,7 +108,7 @@ export default function Home() {
         {loading ? (
           <p className="text-slate-400">טוען...</p>
         ) : (
-          <TranscriptionList items={items} onDeleted={load} />
+          <TranscriptionList items={items} onChanged={load} />
         )}
       </section>
     </main>
