@@ -181,24 +181,54 @@ export async function syncFromProvider(
   return record;
 }
 
-export async function listTranscriptions(): Promise<Transcription[]> {
+/** שדות קלים בלבד לרשימה — בלי הטקסט המלא, הדוברים והסיכום. */
+export type TranscriptionListItem = Pick<
+  Transcription,
+  "id" | "source" | "fileName" | "status" | "createdAt"
+>;
+
+/**
+ * מחזיר את `limit` התמלולים האחרונים (שדות קלים בלבד), ו-hasMore אם יש עוד.
+ */
+export async function listTranscriptions(
+  limit: number,
+): Promise<{ items: TranscriptionListItem[]; hasMore: boolean }> {
   const db = getDb();
-  const items = await db
-    .select()
+  // שולפים אחד נוסף כדי לדעת אם יש עוד
+  const rows: TranscriptionListItem[] = await db
+    .select({
+      id: transcriptions.id,
+      source: transcriptions.source,
+      fileName: transcriptions.fileName,
+      status: transcriptions.status,
+      createdAt: transcriptions.createdAt,
+    })
     .from(transcriptions)
-    .orderBy(desc(transcriptions.createdAt));
+    .orderBy(desc(transcriptions.createdAt))
+    .limit(limit + 1);
+
+  const hasMore = rows.length > limit;
+  const items = rows.slice(0, limit);
 
   // סנכרון יזום של פריטים פעילים מול הספק (fallback ל-webhook)
   const active = items.filter(
     (i) => i.status === "queued" || i.status === "processing",
   );
-  if (active.length === 0) return items;
+  if (active.length === 0) return { items, hasMore };
 
   const synced = await Promise.all(
     active.map((i) => syncFromProvider(i.id).catch(() => null)),
   );
-  const byId = new Map(synced.filter(Boolean).map((r) => [r!.id, r!]));
-  return items.map((i) => byId.get(i.id) ?? i);
+  const statusById = new Map(
+    synced.filter(Boolean).map((r) => [r!.id, r!.status]),
+  );
+  return {
+    items: items.map((i) => ({
+      ...i,
+      status: statusById.get(i.id) ?? i.status,
+    })),
+    hasMore,
+  };
 }
 
 export async function getTranscription(

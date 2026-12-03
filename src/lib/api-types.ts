@@ -1,5 +1,14 @@
 import type { SpeakerSegment, TranscriptionStatus } from "./schema";
 
+/** פריט ברשימת התמלולים — שדות קלים בלבד. */
+export type TranscriptionListItemDTO = {
+  id: string;
+  source: "upload" | "drive";
+  fileName: string;
+  status: TranscriptionStatus;
+  createdAt: string;
+};
+
 /**
  * צורת רשומת תמלול כפי שהיא מגיעה ל-client דרך JSON
  * (תאריכים כמחרוזות ISO).

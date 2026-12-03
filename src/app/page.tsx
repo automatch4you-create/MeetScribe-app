@@ -5,12 +5,19 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SourcePicker } from "@/components/SourcePicker";
 import { TranscriptionList } from "@/components/TranscriptionList";
-import type { TranscriptionDTO } from "@/lib/api-types";
+import type { TranscriptionListItemDTO } from "@/lib/api-types";
 import { onUploadCompleted } from "@/lib/upload-store";
+
+// כמה תמלולים להציג בהתחלה, וכמה להוסיף בכל לחיצה על "הצג עוד"
+const INITIAL_COUNT = 4;
+const MORE_COUNT = 8;
 
 export default function Home() {
   const router = useRouter();
-  const [items, setItems] = useState<TranscriptionDTO[]>([]);
+  const [items, setItems] = useState<TranscriptionListItemDTO[]>([]);
+  const [limit, setLimit] = useState(INITIAL_COUNT);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,17 +30,24 @@ export default function Home() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/transcriptions", { cache: "no-store" });
+      const res = await fetch(`/api/transcriptions?limit=${limit}`, {
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error("טעינת הרשימה נכשלה");
-      const data = (await res.json()) as { items: TranscriptionDTO[] };
+      const data = (await res.json()) as {
+        items: TranscriptionListItemDTO[];
+        hasMore: boolean;
+      };
       setItems(data.items);
+      setHasMore(data.hasMore);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "שגיאה");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  }, []);
+  }, [limit]);
 
   // טעינה ראשונית + polling כל עוד יש תמלולים פעילים
   useEffect(() => {
@@ -108,7 +122,23 @@ export default function Home() {
         {loading ? (
           <p className="text-slate-400">טוען...</p>
         ) : (
-          <TranscriptionList items={items} onChanged={load} />
+          <>
+            <TranscriptionList items={items} onChanged={load} />
+            {hasMore && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  onClick={() => {
+                    setLoadingMore(true);
+                    setLimit((n) => n + MORE_COUNT);
+                  }}
+                  disabled={loadingMore}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-brand-border hover:text-brand disabled:opacity-60"
+                >
+                  {loadingMore ? "טוען..." : "הצג עוד"}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </main>

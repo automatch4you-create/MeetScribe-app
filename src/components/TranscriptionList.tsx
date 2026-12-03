@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { TranscriptionDTO } from "@/lib/api-types";
+import type { TranscriptionListItemDTO } from "@/lib/api-types";
 import { StatusBadge } from "./StatusBadge";
 import { formatDate } from "@/lib/format";
 import { RenameInput } from "./RenameInput";
@@ -11,7 +11,7 @@ export function TranscriptionList({
   items,
   onChanged,
 }: {
-  items: TranscriptionDTO[];
+  items: TranscriptionListItemDTO[];
   onChanged: () => void;
 }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
