@@ -17,6 +17,7 @@ export type TranscriptionDTO = {
   id: string;
   source: "upload" | "drive";
   fileName: string;
+  sourceUrl: string | null;
   audioUrl: string | null;
   assemblyaiId: string | null;
   status: TranscriptionStatus;

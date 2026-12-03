@@ -166,6 +166,18 @@ export function TranscriptionDetail({ id }: { id: string }) {
           <p className="mt-1 text-sm text-slate-400">
             {formatDate(record.createdAt)}
           </p>
+          {record.sourceUrl && (
+            <a
+              href={record.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              title="פתיחת קובץ המקור ב-Google Drive"
+              className="mt-1 inline-block max-w-full truncate text-sm text-brand hover:text-brand-dark hover:underline"
+            >
+              {record.sourceUrl} ↗
+            </a>
+          )}
         </div>
         <StatusBadge status={record.status} />
       </div>

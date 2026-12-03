@@ -31,6 +31,8 @@ export const transcriptions = pgTable("transcriptions", {
   /** מקור הקובץ: העלאה ישירה או Google Drive */
   source: text("source").notNull().default("upload"), // 'upload' | 'drive'
   fileName: text("file_name").notNull(),
+  /** קישור לקובץ המקור (למשל ב-Google Drive) — לתצוגה בלבד */
+  sourceUrl: text("source_url"),
   /** כתובת ציבורית של קובץ האודיו (Vercel Blob) שממנה AssemblyAI מושך */
   audioUrl: text("audio_url"),
   /** מזהה התמלול אצל AssemblyAI */

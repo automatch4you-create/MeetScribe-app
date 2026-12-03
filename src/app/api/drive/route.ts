@@ -40,6 +40,8 @@ export async function POST(request: NextRequest) {
       source: "drive",
       fileName: file.fileName,
       audioUrl: blob.url,
+      // קישור קנוני לקובץ ב-Drive (גם אם הוזן רק file_id)
+      sourceUrl: `https://drive.google.com/file/d/${fileId}/view`,
     });
 
     return Response.json({ record }, { status: 201 });

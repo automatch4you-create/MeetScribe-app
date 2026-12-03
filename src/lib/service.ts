@@ -42,6 +42,7 @@ export async function createAndStart(params: {
   source: "upload" | "drive";
   fileName: string;
   audioUrl: string;
+  sourceUrl?: string;
   language?: string;
 }): Promise<Transcription> {
   const db = getDb();
@@ -51,6 +52,7 @@ export async function createAndStart(params: {
     .values({
       source: params.source,
       fileName: params.fileName,
+      sourceUrl: params.sourceUrl ?? null,
       audioUrl: params.audioUrl,
       language: params.language ?? "he",
       status: "queued",
